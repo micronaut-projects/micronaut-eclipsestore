@@ -38,15 +38,19 @@ class CustomerRepositoryImpl implements CustomerRepository {
     }
 
     @Override
-    void update(@NonNull @NotBlank String id,
-                @NonNull @NotNull @Valid CustomerSave customerSave) {
-        XThreads.executeSynchronized(new Runnable() { // <2>
+    boolean update(@NonNull @NotBlank String id,
+                   @NonNull @NotNull @Valid CustomerSave customerSave) {
+        XThreads.executeSynchronized(new Supplier<Boolean>() { // <2>
             @Override
-            void run() {
+            Boolean get() {
                 Customer c = data().getCustomers().get(id)
+                if (c == null) {
+                    return false
+                }
                 c.setFirstName(customerSave.getFirstName())
                 c.setLastName(customerSave.getLastName())
                 store(c) // <3>
+                true
             }
         })
     }
@@ -54,7 +58,14 @@ class CustomerRepositoryImpl implements CustomerRepository {
     @Override
     @NonNull
     Optional<Customer> findById(@NonNull @NotBlank String id) {
-        Optional.ofNullable(data().getCustomers().get(id))
+        XThreads.executeSynchronized(new Supplier<Optional<Customer>>() { // <2>
+            @Override
+            Optional<Customer> get() {
+                Customer c = data().getCustomers().get(id)
+                Optional.ofNullable(c)
+                    .map(it -> new Customer(it.id, it.firstName, it.lastName)) // <4>
+            }
+        })
     }
 
     @Override

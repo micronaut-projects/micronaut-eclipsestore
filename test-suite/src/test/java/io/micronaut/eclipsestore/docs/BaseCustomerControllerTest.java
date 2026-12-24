@@ -73,6 +73,10 @@ abstract class BaseCustomerControllerTest {
         assertEquals(sergioFirstName, customer.getFirstName());
         assertNull(customer.getLastName());
 
+        // When we update a customer that does not exist, then it is not found
+        Executable unknown = () -> client.exchange(HttpRequest.PATCH("/customer/unknown", new CustomerSave(sergioFirstName, sergioLastName)));
+        assertEquals(HttpStatus.NOT_FOUND, assertThrows(HttpClientResponseException.class, unknown).getStatus());
+
         // Check the rest-api endpoint is working
         checkRestApi(client);
 

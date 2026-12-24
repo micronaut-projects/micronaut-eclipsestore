@@ -56,6 +56,13 @@ class CustomerControllerSpec extends Specification {
             !lastName
         }
 
+        when: "we update a customer that does not exist"
+        server.client.exchange(HttpRequest.PATCH("/customer/unknown", [firstName: sergioName]))
+
+        then: "it is not found"
+        HttpClientResponseException unknown = thrown()
+        HttpStatus.NOT_FOUND == unknown.status
+
         when: "we restart the server"
         server = startServer(serverProperties(storageDirectory, customerRepositoryImplementation), server)
         customer = getCustomer(server.client, sergioLocation)

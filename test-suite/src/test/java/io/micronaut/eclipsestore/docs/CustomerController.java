@@ -40,7 +40,9 @@ class CustomerController {
     @Patch("/{id}")
     MutableHttpResponse<?> update(@PathVariable @NonNull String id,
                                   @NonNull @NotNull @Valid @Body CustomerSave customer) {
-        repository.update(id, customer);
+        if (!repository.update(id, customer)) {
+            return HttpResponse.notFound();
+        }
         return HttpResponse.ok()
             .header(HttpHeaders.LOCATION, UriBuilder.of("/customer")
                 .path(id)

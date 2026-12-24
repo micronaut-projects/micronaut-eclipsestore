@@ -1,10 +1,16 @@
+[.lang-python]
+NOTE: Declare the root instance and the entities it references as Java classes, as shown here. EclipseStore stores the fields of Java objects and creates the root itself, and Python receives a copy of a collection that a root written in Python holds, so what is added to it would not be stored. Python code imports the Java classes from their package without the `io.` prefix. Give them a package of their own, for example `io.micronaut.eclipsestore.examples`, which the Python samples import with `from micronaut.eclipsestore.examples import Customer`.
+
+[.lang-typescript]
+NOTE: Declare the root instance and the entities it references as Java classes, as shown here. EclipseStore stores the fields of Java objects, but the state of an object written in TypeScript is in JavaScript, so it would be lost when the application restarts. TypeScript code imports the Java classes from their package, for example `import { Customer } from "java:io.micronaut.eclipsestore.docs"`.
+
 The following example creates a https://docs.eclipsestore.io/manual/storage/root-instances.html[Root Instance] to store ``Customer``s:
 
-snippet::io.micronaut.eclipsestore.docs.Data[]
+snippet::io.micronaut.eclipsestore.docs.Data[languages="java,kotlin,groovy"]
 
 And `Customer` is defined as:
 
-snippet::io.micronaut.eclipsestore.docs.Customer[]
+snippet::io.micronaut.eclipsestore.docs.Customer[languages="java,kotlin,groovy"]
 
 <1> The type is annotated with https://micronaut-projects.github.io/micronaut-serialization/snapshot/api/io/micronaut/serde/annotation/Serdeable.html[@Serdeable] to enable serialization/deserialization
 
@@ -18,3 +24,6 @@ include::test-suite/src/test/resources/application-data.yml[]
 
 <1> Specify a name qualifier for the EclipseStore instance
 <2> Specify the class of the entity graph's root.
+
+[.lang-python]
+NOTE: Name the Java class in its own package here, for example `io.micronaut.eclipsestore.examples.Data`.

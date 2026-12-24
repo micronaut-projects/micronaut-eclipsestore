@@ -12,6 +12,8 @@ dependencies {
     implementation(platform(mnAws.micronaut.aws.bom))
     implementation(libs.awssdk.s3)
     implementation(libs.firestore.sdk)
+    // micronaut-build adds the launcher without a version, which nothing else here supplies
+    testRuntimeOnly(mnTest.junit.platform.launcher)
 }
 
 spotless {

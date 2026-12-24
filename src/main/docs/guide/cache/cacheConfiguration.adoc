@@ -18,4 +18,7 @@ snippet::io.micronaut.eclipsestore.docs.CounterService[]
 
 <1> Use the `counter` cache.
 <2> The result of this call will be cached.
-<3> Setting the counter will invalidate the cache for this key.
+<3> The result of this call replaces the cached value for this key.
+
+[.lang-typescript]
+NOTE: `@OneObject` makes all event loops share one `CounterService`, and with it the `counters` map. Without it each event loop has a service of its own.
