@@ -60,9 +60,11 @@ export class CustomerControllerTest {
     private async withServer<T>(properties: Record<string, string>,
                                 action: (client: HttpClient) => Promise<T>): Promise<T> {
         const server = ApplicationContext.run(EmbeddedServer, properties);
+        const client = server.getApplicationContext().createBean(HttpClient, server.getURL());
         try {
-            return await action(server.getApplicationContext().createBean(HttpClient, server.getURL()));
+            return await action(client);
         } finally {
+            client.close();
             server.close();
         }
     }
