@@ -24,3 +24,6 @@ include::test-suite/src/test/resources/application-data.yml[]
 
 <1> Specify a name qualifier for the EclipseStore instance
 <2> Specify the class of the entity graph's root.
+
+[.lang-python]
+NOTE: Name the Java class in its own package here, for example `io.micronaut.eclipsestore.examples.Data`.
