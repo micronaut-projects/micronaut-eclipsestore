@@ -5,6 +5,11 @@ plugins {
 }
 
 dependencies {
+    // The entities that EclipseStore stores, in src/test/java
+    testAnnotationProcessor(platform(mn.micronaut.core.bom))
+    testAnnotationProcessor(mn.micronaut.inject.java)
+    testAnnotationProcessor(mnSerde.micronaut.serde.processor)
+
     // The Python compiler (micronaut-inject-python) takes the (jar-resolved) compile classpath as its
     // annotation processor path, so the processors are testImplementation (not testAnnotationProcessor).
     testImplementation(platform(mn.micronaut.core.bom))
@@ -35,4 +40,10 @@ dependencies {
 tasks.withType<Test>().configureEach {
     useJUnitPlatform()
     systemProperty("micronaut.python.pool.enabled", "false")
+}
+
+// The Python compiler sees only the jars of the compile classpath: add the classes compiled from src/test/java.
+tasks.named<io.micronaut.build.python.PythonCompile>("compileTestPython") {
+    dependsOn(tasks.named("compileTestJava"))
+    classpath.from(sourceSets.test.get().java.classesDirectory)
 }

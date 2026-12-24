@@ -2,8 +2,8 @@ from typing import Annotated
 
 from jakarta.validation import Valid
 from jakarta.validation.constraints import NotBlank, NotNull
+from micronaut.eclipsestore.examples import Customer
 
-from .Customer import Customer
 from .CustomerSave import CustomerSave
 
 
@@ -13,7 +13,8 @@ class CustomerRepository:
         ...
 
     def update(self, id: Annotated[str, NotBlank],
-               customer_save: Annotated[CustomerSave, NotNull, Valid]) -> None:
+               customer_save: Annotated[CustomerSave, NotNull, Valid]) -> bool:
+        """Returns False if there is no customer with that id."""
         ...
 
     def find_by_id(self, id: Annotated[str, NotBlank]) -> Customer | None:

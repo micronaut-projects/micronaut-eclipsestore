@@ -27,17 +27,24 @@ export class CustomerRepositoryImpl implements CustomerRepository {
         }));
     }
 
-    update(@NotBlank id: string, @Valid customerSave: CustomerSave): void {
-        XThreads.executeSynchronized(new Synchronized(() => { // <2>
-            const customer = this.data().getCustomers().get(id)!;
+    update(@NotBlank id: string, @Valid customerSave: CustomerSave): boolean {
+        return XThreads.executeSynchronized(new Synchronized(() => { // <2>
+            const customer = this.data().getCustomers().get(id);
+            if (!customer) {
+                return false;
+            }
             customer.setFirstName(customerSave.firstName);
             customer.setLastName(customerSave.lastName);
             this.storageManager.store(customer); // <3>
+            return true;
         }));
     }
 
     findById(@NotBlank id: string): Customer | null {
-        return this.data().getCustomers().get(id);
+        return XThreads.executeSynchronized(new Synchronized(() => { // <2>
+            const customer = this.data().getCustomers().get(id);
+            return customer && new Customer(customer.getId(), customer.getFirstName(), customer.getLastName()); // <4>
+        }));
     }
 
     deleteById(@NotBlank id: string): void {

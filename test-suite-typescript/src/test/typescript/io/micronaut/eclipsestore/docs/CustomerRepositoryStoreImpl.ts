@@ -6,7 +6,9 @@ import { Singleton } from "java:jakarta.inject";
 import { Valid } from "java:jakarta.validation";
 import { NotBlank } from "java:jakarta.validation.constraints";
 import type { Map } from "java:java.util";
+import { XThreads } from "java:org.eclipse.serializer.concurrency";
 import type { CustomerRepository } from "./CustomerRepository";
+import { Synchronized } from "./CustomerRepositoryImpl";
 import { CustomerSave } from "./CustomerSave";
 
 @Requires({ property: "customer.repository", value: "store" })
@@ -21,12 +23,15 @@ export class CustomerRepositoryStoreImpl implements CustomerRepository {
         return this.addCustomer(this.rootProvider.root().getCustomers(), customerSave);
     }
 
-    update(@NotBlank id: string, @Valid customerSave: CustomerSave): void {
-        this.updateCustomer(id, customerSave);
+    update(@NotBlank id: string, @Valid customerSave: CustomerSave): boolean {
+        return this.updateCustomer(id, customerSave) !== null;
     }
 
     findById(@NotBlank id: string): Customer | null {
-        return this.rootProvider.root().getCustomers().get(id);
+        return XThreads.executeSynchronized(new Synchronized(() => {
+            const customer = this.rootProvider.root().getCustomers().get(id);
+            return customer && new Customer(customer.getId(), customer.getFirstName(), customer.getLastName()); // <4>
+        }));
     }
 
     deleteById(@NotBlank id: string): void {

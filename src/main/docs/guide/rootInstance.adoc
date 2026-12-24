@@ -1,16 +1,16 @@
 [.lang-python]
-WARNING: The root instance and the entities it references must be `@Introspected` (or `@Serdeable`) Python classes: only the property fields of the Java class generated for an introspected class are persistent. EclipseStore instantiates the root through the no-arg constructor of that class, which with the current Python compiler release creates an all-default `@dataclass` root in Python, so the collections Python reads from `RootProvider.root()` / `StorageManager.root()` are converted copies and the entries added to them are not stored yet. The Python samples in this guide show the intended API (`RootProvider`, `StorageManager`, `@StoreParams`, `@StoreReturn`); until the Python compiler creates such a root as a Java-owned object, declare the root instance as a Java class (the generated class of a Python class has no `io.` prefix, for example `micronaut.eclipsestore.docs.Data`).
+NOTE: Declare the root instance and the entities it references as Java classes, as shown here. EclipseStore stores the fields of Java objects and creates the root itself, and Python receives a copy of a collection that a root written in Python holds, so what is added to it would not be stored. Python code imports the Java classes from their package without the `io.` prefix. Give them a package of their own, for example `io.micronaut.eclipsestore.examples`, which the Python samples import with `from micronaut.eclipsestore.examples import Customer`.
 
 [.lang-typescript]
 NOTE: Declare the root instance and the entities it references as Java classes, as shown here. EclipseStore stores the fields of Java objects, but the state of an object written in TypeScript is in JavaScript, so it would be lost when the application restarts. TypeScript code imports the Java classes from their package, for example `import { Customer } from "java:io.micronaut.eclipsestore.docs"`.
 
 The following example creates a https://docs.eclipsestore.io/manual/storage/root-instances.html[Root Instance] to store ``Customer``s:
 
-snippet::io.micronaut.eclipsestore.docs.Data[languages="java,kotlin,groovy,python"]
+snippet::io.micronaut.eclipsestore.docs.Data[languages="java,kotlin,groovy"]
 
 And `Customer` is defined as:
 
-snippet::io.micronaut.eclipsestore.docs.Customer[languages="java,kotlin,groovy,python"]
+snippet::io.micronaut.eclipsestore.docs.Customer[languages="java,kotlin,groovy"]
 
 <1> The type is annotated with https://micronaut-projects.github.io/micronaut-serialization/snapshot/api/io/micronaut/serde/annotation/Serdeable.html[@Serdeable] to enable serialization/deserialization
 

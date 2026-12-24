@@ -6,6 +6,7 @@ snippet::io.micronaut.eclipsestore.docs.CustomerRepositoryImpl[tags=clazz]
 <2> When you are https://docs.eclipsestore.io/manual/storage/root-instances.html#_shared_mutable_data[working with EclipseStore technology in a multi-threaded environment],
 reading and writing to this shared object graph must be synchronized.
 <3> https://docs.eclipsestore.io/manual/storage/storing-data/index.html[To store a newly created object, store the "owner" of the object].
+<4> The customer is copied while the lock is held, because the caller reads it later, when another thread may change it.
 
 [.lang-typescript]
 NOTE: `XThreads.executeSynchronized` accepts a `Supplier` or a `Runnable`, and a TypeScript function doesn't say which of the two it is. The `Synchronized` class of the example implements `Supplier`, which makes the choice.

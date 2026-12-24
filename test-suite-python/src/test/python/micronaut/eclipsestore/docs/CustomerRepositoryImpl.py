@@ -7,11 +7,10 @@ from jakarta.validation.constraints import NotBlank, NotNull
 from micronaut.context.annotation import Requires
 from org.eclipse.serializer.concurrency import XThreads
 from org.eclipse.store.storage.types import StorageManager
+from micronaut.eclipsestore.examples import Customer, Data
 
-from .Customer import Customer
 from .CustomerRepository import CustomerRepository
 from .CustomerSave import CustomerSave
-from .Data import Data
 
 
 @Requires(property="customer.repository", value="embedded-storage-manager")
@@ -26,27 +25,33 @@ class CustomerRepositoryImpl(CustomerRepository):
         def store() -> Customer:
             id = str(uuid.uuid4())
             customer = Customer(id, customer_save.firstName, customer_save.lastName)
-            self.data().customers[id] = customer
-            self.storage_manager.store(self.data().customers)  # <3>
+            self.data().getCustomers().put(id, customer)
+            self.storage_manager.store(self.data().getCustomers())  # <3>
             return customer
         return XThreads.executeSynchronized(store)  # <2>
 
     def update(self, id: Annotated[str, NotBlank],
-               customer_save: Annotated[CustomerSave, NotNull, Valid]) -> None:
-        def store() -> None:
-            c = self.data().customers[id]
-            c.firstName = customer_save.firstName
-            c.lastName = customer_save.lastName
+               customer_save: Annotated[CustomerSave, NotNull, Valid]) -> bool:
+        def store() -> bool:
+            c = self.data().getCustomers().get(id)
+            if c is None:
+                return False
+            c.setFirstName(customer_save.firstName)
+            c.setLastName(customer_save.lastName)
             self.storage_manager.store(c)  # <3>
-        XThreads.executeSynchronized(store)  # <2>
+            return True
+        return XThreads.executeSynchronized(store)  # <2>
 
     def find_by_id(self, id: Annotated[str, NotBlank]) -> Customer | None:
-        return self.data().customers.get(id)
+        def find() -> Customer | None:
+            c = self.data().getCustomers().get(id)
+            return Customer(c.getId(), c.getFirstName(), c.getLastName()) if c is not None else None  # <4>
+        return XThreads.executeSynchronized(find)  # <2>
 
     def delete_by_id(self, id: Annotated[str, NotBlank]) -> None:
         def store() -> None:
-            self.data().customers.pop(id, None)
-            self.storage_manager.store(self.data().customers)  # <3>
+            self.data().getCustomers().remove(id)
+            self.storage_manager.store(self.data().getCustomers())  # <3>
         XThreads.executeSynchronized(store)  # <2>
 
     def data(self) -> Data:

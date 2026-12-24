@@ -7,9 +7,12 @@ import io.micronaut.eclipsestore.RootProvider
 import io.micronaut.eclipsestore.annotations.StoreParams
 import io.micronaut.eclipsestore.annotations.StoreReturn
 import jakarta.inject.Singleton
+import org.eclipse.serializer.concurrency.XThreads
 import jakarta.validation.Valid
 import jakarta.validation.constraints.NotBlank
 import jakarta.validation.constraints.NotNull
+
+import java.util.function.Supplier
 
 @Requires(property = "customer.repository", value = "store")
 //tag::clazz[]
@@ -29,15 +32,22 @@ class CustomerRepositoryStoreImpl implements CustomerRepository {
     }
 
     @Override
-    void update(@NonNull @NotBlank String id,
-                @NonNull @NotNull @Valid CustomerSave customerSave) {
-        updateCustomer(id, customerSave)
+    boolean update(@NonNull @NotBlank String id,
+                   @NonNull @NotNull @Valid CustomerSave customerSave) {
+        updateCustomer(id, customerSave) != null
     }
 
     @Override
     @NonNull
     Optional<Customer> findById(@NonNull @NotBlank String id) {
-        Optional.ofNullable(rootProvider.root().customers[id])
+        XThreads.executeSynchronized(new Supplier<Optional<Customer>>() {
+            @Override
+            Optional<Customer> get() {
+                Customer c = rootProvider.root().customers[id]
+                Optional.ofNullable(c)
+                    .map(it -> new Customer(it.id, it.firstName, it.lastName)) // <4>
+            }
+        })
     }
 
     @Override

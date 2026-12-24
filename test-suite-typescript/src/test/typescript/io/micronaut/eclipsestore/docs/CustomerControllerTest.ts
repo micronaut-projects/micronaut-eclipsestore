@@ -28,6 +28,7 @@ export class CustomerControllerTest {
         const [sergio, tim] = await this.withServer(properties, async client => {
             const locations = [await this.create(client, "Sergio"), await this.create(client, "Tim")];
             await this.assertCustomer(client, locations[0], "Sergio", null);
+            await this.assertNotFound(client, HttpRequest.PATCH("/customer/unknown", new CustomerSave("Nobody", null)));
             return locations;
         });
 
@@ -50,7 +51,7 @@ export class CustomerControllerTest {
 
         // and a deleted customer remains gone
         await this.withServer(properties, async client => {
-            await this.assertNotFound(client, sergio);
+            await this.assertNotFound(client, HttpRequest.GET(sergio));
             await this.assertCustomer(client, tim, "Tim", null);
 
             await this.delete(client, tim);
@@ -87,18 +88,18 @@ export class CustomerControllerTest {
     private async delete(client: HttpClient, location: string): Promise<void> {
         const response = await this.first(client.exchange(HttpRequest.DELETE(location)));
         Assertions.assertEquals(HttpStatus.NO_CONTENT, response.status());
-        await this.assertNotFound(client, location);
+        await this.assertNotFound(client, HttpRequest.GET(location));
     }
 
-    private async assertNotFound(client: HttpClient, location: string): Promise<void> {
+    private async assertNotFound(client: HttpClient, request: HttpRequest<any>): Promise<void> {
         try {
-            await this.first(client.exchange(HttpRequest.GET(location), Customer));
+            await this.first(client.exchange(request));
         } catch (e) {
             Assertions.assertTrue(e instanceof HttpClientResponseException);
             Assertions.assertEquals(HttpStatus.NOT_FOUND, (e as HttpClientResponseException).getStatus());
             return;
         }
-        Assertions.fail("the customer should be gone");
+        Assertions.fail("the customer should not be found");
     }
 
     /** A client that a test creates hands out publishers. */

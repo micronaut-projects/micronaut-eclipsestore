@@ -5,7 +5,8 @@ export interface CustomerRepository {
 
     save(customerSave: CustomerSave): Customer;
 
-    update(id: string, customerSave: CustomerSave): void;
+    /** @returns false if there is no customer with that id */
+    update(id: string, customerSave: CustomerSave): boolean;
 
     findById(id: string): Customer | null;
 

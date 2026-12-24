@@ -48,6 +48,10 @@ class CustomerControllerTest {
         assertEquals(timName, customer.firstName)
         assertNull(customer.lastName)
 
+        // A customer that does not exist cannot be updated
+        val update = Executable { server.client.exchange<Any, Any>(HttpRequest.PATCH("/customer/unknown", mapOf("firstName" to sergioName))) }
+        assertEquals(HttpStatus.NOT_FOUND, assertThrows(HttpClientResponseException::class.java, update).status)
+
         // Restart the server
         server = startServer(customerRepositoryImplementation, server)
 

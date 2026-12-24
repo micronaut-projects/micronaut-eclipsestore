@@ -7,8 +7,8 @@ from micronaut.http.annotation import Body, Controller, Delete, Get, Patch, Path
 from micronaut.http.uri import UriBuilder
 from micronaut.scheduling import TaskExecutors
 from micronaut.scheduling.annotation import ExecuteOn
+from micronaut.eclipsestore.examples import Customer
 
-from .Customer import Customer
 from .CustomerRepository import CustomerRepository
 from .CustomerSave import CustomerSave
 
@@ -23,12 +23,13 @@ class CustomerController:
     @Post
     def save(self, customer_save: Annotated[CustomerSave, NotNull, Valid, Body]) -> HttpResponse:
         customer = self.repository.save(customer_save)
-        return HttpResponse.created(UriBuilder.of("/customer").path(customer.id).build())
+        return HttpResponse.created(UriBuilder.of("/customer").path(customer.getId()).build())
 
     @Patch("/{id}")
     def update(self, id: Annotated[str, PathVariable],
                customer: Annotated[CustomerSave, NotNull, Valid, Body]) -> HttpResponse:
-        self.repository.update(id, customer)
+        if not self.repository.update(id, customer):
+            return HttpResponse.notFound()
         return HttpResponse.ok().header("Location", UriBuilder.of("/customer").path(id).build().toString())
 
     @Get("/{id}")

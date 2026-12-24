@@ -9,7 +9,9 @@ import io.micronaut.eclipsestore.annotations.StoreReturn
 import jakarta.inject.Singleton
 import jakarta.validation.Valid
 import jakarta.validation.constraints.NotBlank
+import org.eclipse.serializer.concurrency.XThreads
 import java.util.UUID
+import java.util.function.Supplier
 
 @Requires(property = "customer.repository", value = "store")
 //tag::clazz[]
@@ -21,12 +23,14 @@ open class CustomerRepositoryStoreImpl(private val rootProvider: RootProvider<Da
     }
 
     override fun update(id : @NotBlank String,
-                        customerSave: @Valid CustomerSave) {
-        updateCustomer(id, customerSave)
+                        customerSave: @Valid CustomerSave): Boolean {
+        return updateCustomer(id, customerSave) != null
     }
 
     override fun findById(id: @NotBlank String): Customer? {
-        return rootProvider.root().customers[id]
+        return XThreads.executeSynchronized(Supplier {
+            rootProvider.root().customers[id]?.let { Customer(it.id, it.firstName, it.lastName) } // <4>
+        })
     }
 
     override fun deleteById(id: @NotBlank String) {

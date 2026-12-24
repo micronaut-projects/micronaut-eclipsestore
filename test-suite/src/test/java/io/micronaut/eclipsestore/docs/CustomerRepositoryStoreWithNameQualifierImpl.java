@@ -5,6 +5,7 @@ import org.jspecify.annotations.NonNull;
 import org.jspecify.annotations.Nullable;
 import io.micronaut.eclipsestore.annotations.Store;
 import jakarta.inject.Singleton;
+import org.eclipse.serializer.concurrency.XThreads;
 import org.eclipse.store.storage.types.StorageManager;
 
 import jakarta.validation.Valid;
@@ -32,15 +33,19 @@ public class CustomerRepositoryStoreWithNameQualifierImpl implements CustomerRep
     }
 
     @Override
-    public void update(@NonNull @NotBlank String id,
-                       @NonNull @NotNull @Valid CustomerSave customerSave) {
-        updateCustomer(id, customerSave);
+    public boolean update(@NonNull @NotBlank String id,
+                          @NonNull @NotNull @Valid CustomerSave customerSave) {
+        return updateCustomer(id, customerSave) != null;
     }
 
     @Override
     @NonNull
     public Optional<Customer> findById(@NonNull @NotBlank String id) {
-        return Optional.ofNullable(data().getCustomers().get(id));
+        return XThreads.executeSynchronized(() -> {
+            Customer c = data().getCustomers().get(id);
+            return Optional.ofNullable(c)
+                .map(it -> new Customer(it.getId(), it.getFirstName(), it.getLastName())); // <4>
+        });
     }
 
     @Override

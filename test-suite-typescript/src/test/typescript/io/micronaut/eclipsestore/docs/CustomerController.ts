@@ -23,7 +23,9 @@ export class CustomerController {
 
     @Patch("/{id}")
     update(@PathVariable id: string, @Valid @Body customer: CustomerSave): HttpResponse<any> {
-        this.repository.update(id, customer);
+        if (!this.repository.update(id, customer)) {
+            return HttpResponse.notFound();
+        }
         return HttpResponse.ok()
             .header(HttpHeaders.LOCATION, UriBuilder.of("/customer").path(id).build().toString());
     }
