@@ -7,3 +7,5 @@ snippet::io.micronaut.eclipsestore.docs.CustomerRepositoryImpl[tags=clazz]
 reading and writing to this shared object graph must be synchronized.
 <3> https://docs.eclipsestore.io/manual/storage/storing-data/index.html[To store a newly created object, store the "owner" of the object].
 
+[.lang-typescript]
+NOTE: `XThreads.executeSynchronized` accepts a `Supplier` or a `Runnable`, and a TypeScript function doesn't say which of the two it is. The `Synchronized` class of the example implements `Supplier`, which makes the choice.

@@ -1,4 +1,3 @@
-import uuid
 from typing import Annotated
 
 from jakarta.inject import Inject
@@ -10,7 +9,7 @@ from .CounterService import CounterService
 
 
 @MicronautTest(environments=["cache"])
-@Property(name="storageDirectory", value="build/eclipsestore-cache-" + str(uuid.uuid4()))
+@Property(name="storageDirectory", value="build/eclipsestore-cache-${random.uuid}")
 class CacheTest:
 
     counter: Annotated[CounterService, Inject]
