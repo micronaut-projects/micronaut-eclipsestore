@@ -11,8 +11,11 @@ interface CustomerRepository {
     @NonNull
     Customer save(@NonNull @NotNull @Valid CustomerSave customer)
 
-    void update(@NonNull @NotBlank String id,
-                @NonNull @NotNull @Valid CustomerSave customer)
+    /**
+     * @return {@code false} if there is no customer with that id
+     */
+    boolean update(@NonNull @NotBlank String id,
+                   @NonNull @NotNull @Valid CustomerSave customer)
 
     @NonNull
     Optional<Customer> findById(@NonNull @NotBlank String id)

@@ -6,6 +6,7 @@ import jakarta.inject.Singleton
 import org.eclipse.serializer.concurrency.XThreads
 import org.eclipse.store.storage.types.StorageManager
 import java.util.UUID
+import java.util.function.Supplier
 import jakarta.validation.constraints.NotBlank
 
 @Requires(property = "customer.repository", value = "embedded-storage-manager")
@@ -23,8 +24,8 @@ class CustomerRepositoryImpl(private val storageManager: StorageManager) // <1>
         return customer
     }
 
-    override fun update(id : String, customerSave: CustomerSave) {
-        XThreads.executeSynchronized { // <2>
+    override fun update(id : String, customerSave: CustomerSave): Boolean {
+        return XThreads.executeSynchronized(Supplier { // <2>
             val customer : Customer? = data.customers[id]
             if (customer != null) {
                 with(customer) {
@@ -33,11 +34,14 @@ class CustomerRepositoryImpl(private val storageManager: StorageManager) // <1>
                 }
                 storageManager.store(customer) // <3>
             }
-        }
+            customer != null
+        })
     }
 
     override fun findById(id: @NotBlank String): Customer? {
-        return data.customers[id]
+        return XThreads.executeSynchronized(Supplier { // <2>
+            data.customers[id]?.let { Customer(it.id, it.firstName, it.lastName) } // <4>
+        })
     }
 
     override fun deleteById(id: @NotBlank String) {

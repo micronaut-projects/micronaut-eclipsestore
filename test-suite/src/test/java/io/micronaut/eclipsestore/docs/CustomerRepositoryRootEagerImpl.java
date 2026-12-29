@@ -5,6 +5,7 @@ import org.jspecify.annotations.NonNull;
 import io.micronaut.eclipsestore.annotations.Store;
 import io.micronaut.eclipsestore.annotations.StoringStrategy;
 import jakarta.inject.Singleton;
+import org.eclipse.serializer.concurrency.XThreads;
 import org.eclipse.store.storage.types.StorageManager;
 
 import jakarta.validation.Valid;
@@ -36,17 +37,25 @@ public class CustomerRepositoryRootEagerImpl implements CustomerRepository {
 
     @Override
     @Store(root = true, strategy = StoringStrategy.EAGER)
-    public void update(@NonNull @NotBlank String id,
-                       @NonNull @NotNull @Valid CustomerSave customerSave) {
+    public boolean update(@NonNull @NotBlank String id,
+                          @NonNull @NotNull @Valid CustomerSave customerSave) {
         Customer c = data().getCustomers().get(id);
+        if (c == null) {
+            return false;
+        }
         c.setFirstName(customerSave.getFirstName());
         c.setLastName(customerSave.getLastName());
+        return true;
     }
 
     @Override
     @NonNull
     public Optional<Customer> findById(@NonNull @NotBlank String id) {
-        return Optional.ofNullable(data().getCustomers().get(id));
+        return XThreads.executeSynchronized(() -> {
+            Customer c = data().getCustomers().get(id);
+            return Optional.ofNullable(c)
+                .map(it -> new Customer(it.getId(), it.getFirstName(), it.getLastName())); // <4>
+        });
     }
 
     @Override

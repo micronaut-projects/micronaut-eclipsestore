@@ -5,7 +5,8 @@ import jakarta.validation.constraints.NotBlank
 
 interface CustomerRepository {
     fun save(customerSave: @Valid CustomerSave): Customer
-    fun update(id: @NotBlank String, customerSave: @Valid CustomerSave)
+    /** @return false if there is no customer with that id */
+    fun update(id: @NotBlank String, customerSave: @Valid CustomerSave): Boolean
     fun findById(id: @NotBlank String): Customer?
     fun deleteById(id: @NotBlank String)
 }

@@ -37,20 +37,28 @@ public class CustomerRepositoryImpl implements CustomerRepository {
 	}
 
     @Override
-    public void update(@NonNull @NotBlank String id,
-                       @NonNull @NotNull @Valid CustomerSave customerSave) {
-        XThreads.executeSynchronized(() -> { // <2>
+    public boolean update(@NonNull @NotBlank String id,
+                          @NonNull @NotNull @Valid CustomerSave customerSave) {
+        return XThreads.executeSynchronized(() -> { // <2>
             Customer c = data().getCustomers().get(id);
+            if (c == null) {
+                return false;
+            }
             c.setFirstName(customerSave.getFirstName());
             c.setLastName(customerSave.getLastName());
             storageManager.store(c); // <3>
+            return true;
         });
     }
 
     @Override
     @NonNull
     public Optional<Customer> findById(@NonNull @NotBlank String id) {
-        return Optional.ofNullable(data().getCustomers().get(id));
+        return XThreads.executeSynchronized(() -> { // <2>
+            Customer c = data().getCustomers().get(id);
+            return Optional.ofNullable(c)
+                .map(it -> new Customer(it.getId(), it.getFirstName(), it.getLastName())); // <4>
+        });
     }
 
     @Override

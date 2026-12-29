@@ -31,7 +31,9 @@ internal class CustomerController(private val repository: CustomerRepository) {
     @Patch("/{id}")
     fun update(@PathVariable id: String,
                @Body customer: @Valid CustomerSave): MutableHttpResponse<*>? {
-        repository.update(id, customer)
+        if (!repository.update(id, customer)) {
+            return HttpResponse.notFound<Any>()
+        }
         return HttpResponse.ok<Any>()
             .header(HttpHeaders.LOCATION,
                 UriBuilder.of("/customer").path(id).build().toString())
