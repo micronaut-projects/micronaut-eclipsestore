@@ -1,7 +1,7 @@
 
 [versions]
 micronaut = "5.3.3"
-managed-eclipsestore="4.3.0"
+managed-eclipsestore="4.4.0"
 firestore = "3.52.0"
 micronaut-aws = "5.1.2"
 micronaut-cache = "6.2.0"
